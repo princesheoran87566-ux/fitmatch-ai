@@ -1,0 +1,459 @@
+// FitMatch AI — PostgreSQL Schema (Prisma ORM)
+// Covers users, auth, body profiles, AI body scans, brands, products,
+// size charts, measurements, countries, fits, wardrobe, returns,
+// recommendations, reviews, notifications, billing, chat, and reports.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum PlanTier {
+  FREE
+  PRO
+  STYLIST
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  UNISEX
+  KIDS
+}
+
+enum BodyType {
+  SKINNY
+  ATHLETIC
+  AVERAGE
+  HEAVY
+}
+
+enum BodyShape {
+  TRIANGLE
+  RECTANGLE
+  OVAL
+  ATHLETIC
+}
+
+enum FitType {
+  REGULAR
+  SLIM
+  OVERSIZED
+  RELAXED
+  COMPRESSION
+}
+
+enum SmartFitLabel {
+  VERY_TIGHT
+  TIGHT
+  PERFECT
+  LOOSE
+  OVERSIZED
+  VERY_LOOSE
+}
+
+enum WardrobeFitFeedback {
+  TOO_TIGHT
+  PERFECT
+  LOOSE
+}
+
+enum ReturnRisk {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+enum OtpPurpose {
+  VERIFY_EMAIL
+  LOGIN_OTP
+  PASSWORD_RESET
+}
+
+enum NotificationChannel {
+  EMAIL
+  PUSH
+  IN_APP
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWED
+  RESOLVED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  email           String    @unique
+  passwordHash    String?
+  name            String
+  avatarUrl       String?
+  googleId        String?   @unique
+  role            Role      @default(USER)
+  plan            PlanTier  @default(FREE)
+  emailVerified   Boolean   @default(false)
+  preferredFit    FitType   @default(REGULAR)
+  unitSystem      String    @default("cm")
+  stripeCustomerId String?  @unique
+  scansUsedMonth  Int       @default(0)
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  bodyProfile     BodyProfile?
+  bodyScans       BodyScan[]
+  refreshTokens   RefreshToken[]
+  otpCodes        OtpCode[]
+  wardrobeItems   WardrobeItem[]
+  recommendations Recommendation[]
+  returns         PurchaseReturn[]
+  reviews         Review[]
+  notifications   Notification[]
+  chatMessages    ChatMessage[]
+  subscription    Subscription?
+  reports         Report[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String   @unique
+  expiresAt DateTime
+  revoked   Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model OtpCode {
+  id        String     @id @default(cuid())
+  userId    String?
+  email     String
+  codeHash  String
+  purpose   OtpPurpose
+  attempts  Int        @default(0)
+  used      Boolean    @default(false)
+  expiresAt DateTime
+  createdAt DateTime   @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([email, purpose])
+}
+
+model BodyProfile {
+  id            String     @id @default(cuid())
+  userId        String     @unique
+  name          String
+  age           Int
+  gender        Gender
+  heightCm      Float
+  weightKg      Float
+  shoulderCm    Float
+  chestCm       Float
+  waistCm       Float
+  hipCm         Float
+  neckCm        Float
+  armLengthCm   Float
+  legLengthCm   Float
+  inseamCm      Float
+  footLengthCm  Float
+  bodyType      BodyType
+  bodyShape     BodyShape?
+  bmi           Float?
+  updatedAt     DateTime   @updatedAt
+  createdAt     DateTime   @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model BodyScan {
+  id              String   @id @default(cuid())
+  userId          String
+  frontPhotoUrl   String
+  sidePhotoUrl    String
+  backPhotoUrl    String
+  extractedData   Json
+  model3dParams   Json
+  confidenceScore Float
+  engineVersion   String   @default("mediapipe-hybrid-v2")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Country {
+  id         String @id @default(cuid())
+  code       String @unique // US, EU, UK, IN, JP
+  name       String
+  systemName String // e.g., "US Standard", "EU Metric"
+
+  sizeCharts SizeChart[]
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String   @unique
+  countryCode String   @default("US")
+  logoUrl     String?
+  description String?
+  sizingBias  Float    @default(0) // Negative = runs small, Positive = runs large (cm offset)
+  rating      Float    @default(4.5)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+  fits     Fit[]
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String   @unique
+  group       String   // Tops, Bottoms, Outerwear, Footwear, Accessories, Tailoring, Kids
+  description String?
+  createdAt   DateTime @default(now())
+
+  products Product[]
+}
+
+model Fit {
+  id           String  @id @default(cuid())
+  brandId      String?
+  type         FitType
+  name         String
+  easeChestCm  Float   @default(6)
+  easeWaistCm  Float   @default(4)
+  easeHipCm    Float   @default(5)
+  description  String?
+
+  brand    Brand?    @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  products Product[]
+
+  @@index([type])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  brandId       String
+  categoryId    String
+  fitId         String?
+  model         String
+  barcode       String?  @unique
+  fabric        String
+  fitType       FitType  @default(REGULAR)
+  stretchPct    Float    @default(2)
+  shrinkPct     Float    @default(2)
+  style         String   @default("Casual")
+  gender        Gender   @default(UNISEX)
+  season        String   @default("All Season")
+  color         String   @default("Obsidian Black")
+  priceUsd      Float    @default(49)
+  imageUrl      String?
+  description   String?
+  // Baseline garment specs (size M / reference size, in cm)
+  lengthCm      Float?
+  sleeveCm      Float?
+  shoulderCm    Float?
+  chestCm       Float?
+  waistCm       Float?
+  hipCm         Float?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  brand           Brand            @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  fit             Fit?             @relation(fields: [fitId], references: [id], onDelete: SetNull)
+  sizeCharts      SizeChart[]
+  recommendations Recommendation[]
+  wardrobeItems   WardrobeItem[]
+  returns         PurchaseReturn[]
+  reviews         Review[]
+
+  @@index([brandId, categoryId])
+  @@index([gender, season])
+  @@index([barcode])
+}
+
+model SizeChart {
+  id        String   @id @default(cuid())
+  productId String
+  countryId String?
+  name      String
+  createdAt DateTime @default(now())
+
+  product      Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  country      Country?      @relation(fields: [countryId], references: [id], onDelete: SetNull)
+  measurements Measurement[]
+
+  @@index([productId])
+}
+
+model Measurement {
+  id           String @id @default(cuid())
+  sizeChartId  String
+  sizeLabel    String // XS, S, M, L, XL, XXL, 30, 32, 34, UK 9, etc.
+  sortOrder    Int    @default(0)
+  shoulderCm   Float?
+  chestCm      Float?
+  waistCm      Float?
+  hipCm        Float?
+  lengthCm     Float?
+  sleeveCm     Float?
+  inseamCm     Float?
+  neckCm       Float?
+  footLengthCm Float?
+
+  sizeChart SizeChart @relation(fields: [sizeChartId], references: [id], onDelete: Cascade)
+
+  @@unique([sizeChartId, sizeLabel])
+}
+
+model WardrobeItem {
+  id          String              @id @default(cuid())
+  userId      String
+  productId   String?
+  brandName   String
+  productName String
+  category    String
+  sizeLabel   String
+  fitFeedback WardrobeFitFeedback @default(PERFECT)
+  color       String?
+  barcode     String?
+  imageUrl    String?
+  notes       String?
+  createdAt   DateTime            @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+}
+
+model Recommendation {
+  id                String        @id @default(cuid())
+  userId            String?
+  productId         String
+  recommendedSize   String
+  fitScore          Float
+  confidence        Float
+  smartFit          SmartFitLabel
+  returnRisk        ReturnRisk
+  stretchPrediction String
+  shrinkPrediction  String
+  reasons           Json
+  partBreakdown     Json
+  createdAt         DateTime      @default(now())
+
+  user    User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([productId])
+}
+
+model PurchaseReturn {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  sizeLabel String
+  reason    String   // TOO_SMALL, TOO_LARGE, FIT_MISMATCH, STYLE
+  returned  Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([userId, productId])
+}
+
+model Review {
+  id          String   @id @default(cuid())
+  userId      String
+  productId   String
+  rating      Int      // 1-5
+  sizeBought  String
+  fitFeedback String   // Runs Small, True to Size, Runs Large
+  comment     String
+  approved    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  channel   NotificationChannel @default(IN_APP)
+  title     String
+  message   String
+  read      Boolean             @default(false)
+  meta      Json?
+  createdAt DateTime            @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  userId    String
+  role      String   // user | assistant
+  content   String
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+}
+
+model Subscription {
+  id                   String   @id @default(cuid())
+  userId               String   @unique
+  stripeSubscriptionId String?  @unique
+  stripePriceId        String?
+  plan                 PlanTier @default(FREE)
+  status               String   @default("active")
+  currentPeriodEnd     DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Report {
+  id          String       @id @default(cuid())
+  userId      String?
+  type        String       // SIZING_INACCURACY, BARCODE_ISSUE, PRODUCT_REQUEST, BUG
+  title       String
+  description String
+  status      ReportStatus @default(OPEN)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
