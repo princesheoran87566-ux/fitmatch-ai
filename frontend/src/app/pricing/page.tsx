@@ -4,6 +4,8 @@ import React, { useState } from 'react';
 import { CheckCircle2, Sparkles } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import type { PlanTier } from '@/lib/types';
+import { TiltCard } from '@/components/effects/TiltCard';
+import { MagneticButton } from '@/components/effects/MagneticButton';
 
 const PLANS: Array<{
   id: PlanTier;
@@ -67,12 +69,12 @@ export default function PricingPage() {
     <div className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 lg:px-8">
       <div className="mx-auto mb-12 max-w-2xl text-center">
         <p className="text-xs font-semibold uppercase tracking-[0.22em] text-primary">Stripe-Powered Billing</p>
-        <h1 className="mt-2 text-4xl font-semibold tracking-tight text-white">Upgrade Your Fit Intelligence.</h1>
-        <p className="mt-3 text-sm text-white/60">Cancel anytime. Instant access to unlimited scans, virtual wardrobe, and AI stylist.</p>
+        <h1 className="mt-2 font-serif text-5xl tracking-tight text-ink">Upgrade Your Fit Intelligence.</h1>
+        <p className="mt-3 text-sm text-muted">Cancel anytime. Instant access to unlimited scans, virtual wardrobe, and AI stylist.</p>
       </div>
 
       {message && (
-        <div className="mx-auto mb-8 max-w-xl rounded-2xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center text-xs font-medium text-emerald-300">
+        <div className="mx-auto mb-8 max-w-xl rounded-2xl border border-sage/30 bg-sage/12 px-4 py-3 text-center text-xs font-semibold text-sage">
           {message}
         </div>
       )}
@@ -81,43 +83,47 @@ export default function PricingPage() {
         {PLANS.map((plan) => {
           const active = user?.plan === plan.id;
           return (
-            <div
+            <TiltCard
               key={plan.id}
-              className={`glass-panel flex flex-col rounded-[28px] p-7 ${
-                plan.highlighted ? 'ring-1 ring-primary/50 shadow-orangeGlow' : ''
+              className={`flex flex-col rounded-[28px] p-7 ${
+                plan.highlighted ? 'ring-1 ring-primary/45 shadow-terracottaGlow' : ''
               }`}
             >
               <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-white">{plan.name}</h2>
+                <h2 className="text-lg font-semibold text-ink">{plan.name}</h2>
                 {plan.highlighted && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/20 px-2.5 py-1 text-[10px] font-semibold text-primary">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-primary/15 px-2.5 py-1 text-[10px] font-semibold text-primary">
                     <Sparkles className="h-3 w-3" /> Popular
                   </span>
                 )}
               </div>
-              <p className="mt-2 text-xs text-white/55">{plan.desc}</p>
+              <p className="mt-2 text-xs text-muted">{plan.desc}</p>
               <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-bold tracking-tight text-white">{plan.price}</span>
-                <span className="text-xs text-white/45">/ month</span>
+                <span className="font-serif text-5xl tracking-tight text-ink">{plan.price}</span>
+                <span className="text-xs text-muted">/ month</span>
               </div>
 
               <ul className="mt-6 flex-1 space-y-3">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2.5 text-xs text-white/80">
+                  <li key={f} className="flex items-start gap-2.5 text-xs text-ink/85">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                     <span>{f}</span>
                   </li>
                 ))}
               </ul>
 
-              <button
-                type="button"
-                onClick={() => handleSelect(plan.id)}
-                className={`${plan.highlighted ? 'btn-primary' : 'btn-ghost'} mt-8 w-full`}
-              >
-                {active ? 'Current Plan' : `Choose ${plan.name}`}
-              </button>
-            </div>
+              <div className="mt-8">
+                <MagneticButton className="w-full">
+                  <button
+                    type="button"
+                    onClick={() => handleSelect(plan.id)}
+                    className={`${plan.highlighted ? 'btn-primary' : 'btn-ghost'} w-full`}
+                  >
+                    {active ? 'Current Plan' : `Choose ${plan.name}`}
+                  </button>
+                </MagneticButton>
+              </div>
+            </TiltCard>
           );
         })}
       </div>

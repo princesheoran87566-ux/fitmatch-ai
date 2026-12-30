@@ -11,13 +11,13 @@ export function ConfidenceRing({ value, size = 96, label = 'Confidence' }: { val
   return (
     <div className="relative inline-flex flex-col items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(20,19,17,0.1)" strokeWidth={stroke} />
         <motion.circle
           cx={size / 2}
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#FF6A00"
+          stroke="#C85A32"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circ}
@@ -27,8 +27,8 @@ export function ConfidenceRing({ value, size = 96, label = 'Confidence' }: { val
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="text-xl font-bold tracking-tight text-white">{value}%</span>
-        <span className="text-[9px] uppercase tracking-wider text-white/45">{label}</span>
+        <span className="text-xl font-bold tracking-tight text-ink">{value}%</span>
+        <span className="text-[9px] uppercase tracking-wider text-muted">{label}</span>
       </div>
     </div>
   );

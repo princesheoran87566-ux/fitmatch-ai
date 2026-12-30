@@ -14,7 +14,7 @@ interface BodyModel3DProps {
 
 /**
  * Interactive pseudo-3D parametric wireframe avatar rendered on HTML5 Canvas.
- * Dynamically morphs torso ellipses and shoulder-to-hip contours from live body measurements.
+ * Restyled in Editorial Obsidian charcoal & terracotta contour rings.
  */
 export function BodyModel3D({
   shoulderCm,
@@ -54,24 +54,24 @@ export function BodyModel3D({
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
 
-    // Subtle platform ring
+    // Subtle limestone pedestal ring
     ctx.save();
-    ctx.strokeStyle = 'rgba(255, 106, 0, 0.25)';
-    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(200, 90, 50, 0.35)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.ellipse(cx, 336, 78, 16, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
 
     const rings = [
-      { y: 66, rx: 14, rz: 14, glow: false }, // head
-      { y: 92, rx: 11, rz: 11, glow: false }, // neck
-      { y: 114, rx: shoulderCm * 0.92 * scale * 0.55, rz: 15, glow: true, label: 'Shoulders' },
-      { y: 142, rx: chestCm * 0.42 * scale * 0.55, rz: chestCm * 0.24 * scale * 0.55, glow: true, label: 'Chest' },
-      { y: 178, rx: waistCm * 0.41 * scale * 0.55, rz: waistCm * 0.23 * scale * 0.55, glow: true, label: 'Waist' },
-      { y: 210, rx: hipCm * 0.41 * scale * 0.55, rz: hipCm * 0.25 * scale * 0.55, glow: true, label: 'Hip' },
-      { y: 266, rx: 22, rz: 14, glow: false }, // knees
-      { y: 326, rx: 18, rz: 10, glow: false }, // ankles
+      { y: 66, rx: 14, rz: 14, glow: false },
+      { y: 92, rx: 11, rz: 11, glow: false },
+      { y: 114, rx: shoulderCm * 0.92 * scale * 0.55, rz: 15, glow: true },
+      { y: 142, rx: chestCm * 0.42 * scale * 0.55, rz: chestCm * 0.24 * scale * 0.55, glow: true },
+      { y: 178, rx: waistCm * 0.41 * scale * 0.55, rz: waistCm * 0.23 * scale * 0.55, glow: true },
+      { y: 210, rx: hipCm * 0.41 * scale * 0.55, rz: hipCm * 0.25 * scale * 0.55, glow: true },
+      { y: 266, rx: 22, rz: 14, glow: false },
+      { y: 326, rx: 18, rz: 10, glow: false },
     ];
 
     const project = (x: number, y: number, z: number) => {
@@ -81,7 +81,6 @@ export function BodyModel3D({
       return { sx: cx + rx * depth, sy: y, sz: rz };
     };
 
-    // Vertical mesh meridians
     const meridians = 12;
     for (let m = 0; m < meridians; m++) {
       const theta = (m / meridians) * Math.PI * 2;
@@ -91,12 +90,11 @@ export function BodyModel3D({
         if (i === 0) ctx.moveTo(pt.sx, pt.sy);
         else ctx.lineTo(pt.sx, pt.sy);
       });
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx.strokeStyle = 'rgba(20, 19, 17, 0.18)';
       ctx.lineWidth = 1;
       ctx.stroke();
     }
 
-    // Horizontal biometric contours
     rings.forEach((ring) => {
       ctx.beginPath();
       for (let s = 0; s <= 36; s++) {
@@ -105,26 +103,24 @@ export function BodyModel3D({
         if (s === 0) ctx.moveTo(pt.sx, pt.sy);
         else ctx.lineTo(pt.sx, pt.sy);
       }
-      ctx.strokeStyle = ring.glow ? 'rgba(255, 106, 0, 0.85)' : 'rgba(255, 255, 255, 0.25)';
-      ctx.lineWidth = ring.glow ? 1.8 : 1;
+      ctx.strokeStyle = ring.glow ? 'rgba(200, 90, 50, 0.92)' : 'rgba(20, 19, 17, 0.28)';
+      ctx.lineWidth = ring.glow ? 1.9 : 1;
       ctx.stroke();
     });
 
-    // Landmark nodes on shoulders, chest, waist, hip
     rings.filter((r) => r.glow).forEach((ring) => {
       [0, Math.PI].forEach((theta) => {
         const pt = project(Math.cos(theta) * ring.rx, ring.y, Math.sin(theta) * ring.rz);
         ctx.beginPath();
-        ctx.arc(pt.sx, pt.sy, 3, 0, Math.PI * 2);
-        ctx.fillStyle = '#FF6A00';
+        ctx.arc(pt.sx, pt.sy, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#C85A32';
         ctx.fill();
       });
     });
 
-    // Head silhouette ring
     ctx.beginPath();
     ctx.arc(cx, 54, 16, 0, Math.PI * 2);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
+    ctx.strokeStyle = 'rgba(20, 19, 17, 0.5)';
     ctx.lineWidth = 1.4;
     ctx.stroke();
   }, [angle, shoulderCm, chestCm, waistCm, hipCm]);
@@ -134,9 +130,9 @@ export function BodyModel3D({
       <div className="mb-2 flex w-full items-center justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-primary">3D Biometric Mesh</p>
-          <p className="text-xs text-white/50">33 landmarks · {heightCm} cm reference</p>
+          <p className="text-xs text-muted">33 landmarks · {heightCm} cm reference</p>
         </div>
-        <span className="rounded-full bg-emerald-500/15 px-2.5 py-1 text-[11px] font-semibold text-emerald-300 ring-1 ring-emerald-500/30">
+        <span className="rounded-full bg-[#2F6F55]/12 px-2.5 py-1 text-[11px] font-semibold text-[#235440] ring-1 ring-[#2F6F55]/25">
           {confidence}% Match
         </span>
       </div>
@@ -147,7 +143,7 @@ export function BodyModel3D({
         <button
           type="button"
           onClick={() => setAutoSpin((s) => !s)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80 hover:border-white/25"
+          className="inline-flex items-center gap-1.5 rounded-full border border-ink/12 bg-ivory px-3 py-1.5 text-xs font-medium text-ink hover:border-ink/30"
         >
           <Rotate3d className="h-3.5 w-3.5 text-primary" />
           {autoSpin ? 'Pause Rotation' : 'Auto Rotate'}
@@ -163,7 +159,7 @@ export function BodyModel3D({
             setAngle(Number(e.target.value));
           }}
           aria-label="Rotate 3D body model"
-          className="h-1.5 flex-1 cursor-pointer accent-[#FF6A00]"
+          className="h-1.5 flex-1 cursor-pointer accent-[#C85A32]"
         />
       </div>
     </div>

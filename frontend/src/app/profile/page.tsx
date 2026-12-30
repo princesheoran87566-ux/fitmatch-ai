@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { analyzeBodyLocal } from '@/lib/sizing-local';
 import type { BodyProfile, BodyType, Gender } from '@/lib/types';
 import { BodyModel3D } from '@/components/body/BodyModel3D';
+import { MagneticButton } from '@/components/effects/MagneticButton';
 
 export default function ProfilePage() {
   const { profile, updateProfile } = useAuth();
@@ -44,15 +45,15 @@ export default function ProfilePage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Body Profile &amp; Analysis</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">Biometric Measurements</h1>
-        <p className="mt-1 text-sm text-white/55">Every centimeter sharpens predictions across all 17 categories.</p>
+        <h1 className="mt-1 font-serif text-4xl tracking-tight text-ink">Biometric Measurements</h1>
+        <p className="mt-1 text-sm text-muted">Every centimeter sharpens predictions across all 17 categories.</p>
       </div>
 
       <div className="grid gap-8 lg:grid-cols-12">
         <form onSubmit={handleSave} className="glass-panel rounded-3xl p-6 sm:p-7 lg:col-span-7">
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-1">
-              <label className="mb-1.5 block text-xs text-white/55">Name</label>
+              <label className="mb-1.5 block text-xs text-muted">Name</label>
               <input
                 type="text"
                 value={form.name}
@@ -61,26 +62,26 @@ export default function ProfilePage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs text-white/55">Gender</label>
+              <label className="mb-1.5 block text-xs text-muted">Gender</label>
               <select
                 value={form.gender}
                 onChange={(e) => setForm({ ...form, gender: e.target.value as Gender })}
                 className="input-glass"
               >
                 {(['MALE', 'FEMALE', 'UNISEX', 'KIDS'] as Gender[]).map((g) => (
-                  <option key={g} value={g} className="bg-surface">{g}</option>
+                  <option key={g} value={g}>{g}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs text-white/55">Body Type</label>
+              <label className="mb-1.5 block text-xs text-muted">Body Type</label>
               <select
                 value={form.bodyType}
                 onChange={(e) => setForm({ ...form, bodyType: e.target.value as BodyType })}
                 className="input-glass"
               >
                 {(['SKINNY', 'ATHLETIC', 'AVERAGE', 'HEAVY'] as BodyType[]).map((bt) => (
-                  <option key={bt} value={bt} className="bg-surface">{bt}</option>
+                  <option key={bt} value={bt}>{bt}</option>
                 ))}
               </select>
             </div>
@@ -89,9 +90,9 @@ export default function ProfilePage() {
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {numericFields.map((f) => (
               <div key={f.key}>
-                <label className="mb-1.5 flex items-center justify-between text-xs text-white/60">
+                <label className="mb-1.5 flex items-center justify-between text-xs text-muted">
                   <span>{f.label}</span>
-                  <span className="text-white/35">{f.unit}</span>
+                  <span>{f.unit}</span>
                 </label>
                 <input
                   type="number"
@@ -107,11 +108,13 @@ export default function ProfilePage() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-4">
-            <button type="submit" className="btn-primary">
-              <Save className="h-4 w-4" /> Save Measurements
-            </button>
+            <MagneticButton>
+              <button type="submit" className="btn-primary">
+                <Save className="h-4 w-4" /> Save Measurements
+              </button>
+            </MagneticButton>
             {saved && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-sage">
                 <CheckCircle2 className="h-4 w-4" /> Saved &amp; calibrated across all brands
               </span>
             )}
@@ -130,30 +133,30 @@ export default function ProfilePage() {
           <div className="glass-panel rounded-3xl p-6">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-primary">Live Body Analysis</h2>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                <p className="text-[11px] text-white/45">Body Shape</p>
-                <p className="mt-0.5 text-lg font-bold text-white">{analysis.bodyShape}</p>
+              <div className="rounded-2xl bg-surface/65 p-3.5">
+                <p className="text-[11px] text-muted">Body Shape</p>
+                <p className="mt-0.5 text-lg font-bold text-ink">{analysis.bodyShape}</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                <p className="text-[11px] text-white/45">Shoulder Width</p>
-                <p className="mt-0.5 text-lg font-bold text-white">{analysis.shoulderWidthRating}</p>
+              <div className="rounded-2xl bg-surface/65 p-3.5">
+                <p className="text-[11px] text-muted">Shoulder Width</p>
+                <p className="mt-0.5 text-lg font-bold text-ink">{analysis.shoulderWidthRating}</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                <p className="text-[11px] text-white/45">BMI</p>
-                <p className="mt-0.5 text-lg font-bold text-white">{analysis.bmi}</p>
-                <p className="text-[10px] text-white/50">{analysis.bmiCategory}</p>
+              <div className="rounded-2xl bg-surface/65 p-3.5">
+                <p className="text-[11px] text-muted">BMI</p>
+                <p className="mt-0.5 text-lg font-bold text-ink">{analysis.bmi}</p>
+                <p className="text-[10px] text-muted">{analysis.bmiCategory}</p>
               </div>
-              <div className="rounded-2xl bg-white/[0.04] p-3.5">
-                <p className="text-[11px] text-white/45">Shoulder / Waist</p>
-                <p className="mt-0.5 text-lg font-bold text-white">{analysis.shoulderToWaist}</p>
-                <p className="text-[10px] text-white/50">Chest/Waist {analysis.chestToWaist}</p>
+              <div className="rounded-2xl bg-surface/65 p-3.5">
+                <p className="text-[11px] text-muted">Shoulder / Waist</p>
+                <p className="mt-0.5 text-lg font-bold text-ink">{analysis.shoulderToWaist}</p>
+                <p className="text-[10px] text-muted">Chest/Waist {analysis.chestToWaist}</p>
               </div>
             </div>
             <div className="mt-4">
-              <p className="mb-2 text-xs text-white/50">Suggested Brands</p>
+              <p className="mb-2 text-xs text-muted">Suggested Brands</p>
               <div className="flex flex-wrap gap-2">
                 {analysis.suggestedBrands.map((b) => (
-                  <span key={b} className="rounded-full bg-primary/15 px-3 py-1 text-xs font-medium text-primary ring-1 ring-primary/30">
+                  <span key={b} className="rounded-full bg-primary/12 px-3 py-1 text-xs font-semibold text-primary ring-1 ring-primary/25">
                     {b}
                   </span>
                 ))}

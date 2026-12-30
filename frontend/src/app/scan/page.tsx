@@ -6,6 +6,8 @@ import { Camera, CheckCircle2, Sparkles, UploadCloud } from 'lucide-react';
 import { useAuth } from '@/lib/auth-context';
 import { BodyModel3D } from '@/components/body/BodyModel3D';
 import { ConfidenceRing } from '@/components/ui/ConfidenceRing';
+import { TiltCard } from '@/components/effects/TiltCard';
+import { MagneticButton } from '@/components/effects/MagneticButton';
 
 type ViewKey = 'front' | 'side' | 'back';
 
@@ -72,8 +74,8 @@ export default function BodyScanPage() {
     <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <div className="mb-8">
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">AI Vision Pipeline</p>
-        <h1 className="mt-1 text-3xl font-semibold tracking-tight text-white">3-View Body Scan</h1>
-        <p className="mt-1 text-sm text-white/55">
+        <h1 className="mt-1 font-serif text-4xl tracking-tight text-ink">3-View Body Scan</h1>
+        <p className="mt-1 text-sm text-muted">
           Upload front, side, and back photos to extract 33 pose landmarks and build your 3D sizing mesh.
         </p>
       </div>
@@ -82,44 +84,45 @@ export default function BodyScanPage() {
         <div className="space-y-6 lg:col-span-7">
           <div className="grid gap-4 sm:grid-cols-3">
             {views.map((v) => (
-              <label
-                key={v.key}
-                className={`glass-panel group relative flex h-56 cursor-pointer flex-col items-center justify-center overflow-hidden rounded-3xl p-4 text-center transition hover:border-primary/50 ${
-                  photos[v.key] ? 'ring-1 ring-emerald-500/40' : ''
-                }`}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => handleFile(v.key, e.target.files?.[0])}
-                />
-                {photos[v.key] ? (
-                  <>
-                    <img src={photos[v.key]} alt={v.label} className="absolute inset-0 h-full w-full object-cover opacity-55" />
-                    <div className="relative z-10 flex flex-col items-center rounded-2xl bg-canvas/75 px-3 py-2 backdrop-blur-md">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                      <span className="mt-1 text-xs font-semibold text-white">{v.label} Ready</span>
+              <label key={v.key} className="block cursor-pointer">
+                <TiltCard
+                  className={`group relative flex h-56 flex-col items-center justify-center rounded-3xl p-4 text-center ${
+                    photos[v.key] ? 'ring-1 ring-sage/40' : ''
+                  }`}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => handleFile(v.key, e.target.files?.[0])}
+                  />
+                  {photos[v.key] ? (
+                    <>
+                      <img src={photos[v.key]} alt={v.label} className="absolute inset-0 h-full w-full object-cover opacity-50" />
+                      <div className="relative z-10 flex flex-col items-center rounded-2xl bg-ivory/85 px-3 py-2 backdrop-blur-md">
+                        <CheckCircle2 className="h-5 w-5 text-sage" />
+                        <span className="mt-1 text-xs font-semibold text-ink">{v.label} Ready</span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center">
+                      <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/12 text-primary ring-1 ring-primary/25 transition group-hover:scale-105">
+                        <UploadCloud className="h-5 w-5" />
+                      </div>
+                      <p className="text-sm font-semibold text-ink">{v.label}</p>
+                      <p className="mt-1 text-[11px] text-muted">{v.tip}</p>
                     </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/15 text-primary ring-1 ring-primary/30 transition group-hover:scale-105">
-                      <UploadCloud className="h-5 w-5" />
-                    </div>
-                    <p className="text-sm font-semibold text-white">{v.label}</p>
-                    <p className="mt-1 text-[11px] text-white/45">{v.tip}</p>
-                  </>
-                )}
+                  )}
+                </TiltCard>
               </label>
             ))}
           </div>
 
           <div className="glass-panel rounded-3xl p-6">
-            <h2 className="text-sm font-semibold text-white">Reference Calibration</h2>
+            <h2 className="text-sm font-semibold text-ink">Reference Calibration</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs text-white/55">Height (cm)</label>
+                <label className="mb-1.5 block text-xs text-muted">Height (cm)</label>
                 <input
                   type="number"
                   value={heightCm}
@@ -128,7 +131,7 @@ export default function BodyScanPage() {
                 />
               </div>
               <div>
-                <label className="mb-1.5 block text-xs text-white/55">Weight (kg)</label>
+                <label className="mb-1.5 block text-xs text-muted">Weight (kg)</label>
                 <input
                   type="number"
                   value={weightKg}
@@ -138,41 +141,45 @@ export default function BodyScanPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={runScan}
-              disabled={processing}
-              className="btn-primary mt-6 w-full sm:w-auto"
-            >
-              {processing ? (
-                <>
-                  <Camera className="h-4 w-4 animate-pulse" /> Extracting 33 Landmarks…
-                </>
-              ) : (
-                <>
-                  <Sparkles className="h-4 w-4" /> Analyze Photos &amp; Build 3D Model
-                </>
-              )}
-            </button>
+            <div className="mt-6">
+              <MagneticButton>
+                <button
+                  type="button"
+                  onClick={runScan}
+                  disabled={processing}
+                  className="btn-primary w-full sm:w-auto"
+                >
+                  {processing ? (
+                    <>
+                      <Camera className="h-4 w-4 animate-pulse" /> Extracting 33 Landmarks…
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="h-4 w-4" /> Analyze Photos &amp; Build 3D Model
+                    </>
+                  )}
+                </button>
+              </MagneticButton>
+            </div>
 
             {result && (
               <motion.div
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mt-6 rounded-2xl border border-emerald-500/25 bg-emerald-500/5 p-5"
+                className="mt-6 rounded-2xl border border-sage/25 bg-sage/8 p-5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-sage">
                       Scan Complete · Profile Updated
                     </p>
                     <div className="mt-3 grid grid-cols-3 gap-x-6 gap-y-2 text-xs">
-                      <span className="text-white/60">Shoulder: <strong className="text-white">{result.shoulderCm} cm</strong></span>
-                      <span className="text-white/60">Chest: <strong className="text-white">{result.chestCm} cm</strong></span>
-                      <span className="text-white/60">Waist: <strong className="text-white">{result.waistCm} cm</strong></span>
-                      <span className="text-white/60">Hip: <strong className="text-white">{result.hipCm} cm</strong></span>
-                      <span className="text-white/60">Neck: <strong className="text-white">{result.neckCm} cm</strong></span>
-                      <span className="text-white/60">Inseam: <strong className="text-white">{result.inseamCm} cm</strong></span>
+                      <span className="text-muted">Shoulder: <strong className="text-ink">{result.shoulderCm} cm</strong></span>
+                      <span className="text-muted">Chest: <strong className="text-ink">{result.chestCm} cm</strong></span>
+                      <span className="text-muted">Waist: <strong className="text-ink">{result.waistCm} cm</strong></span>
+                      <span className="text-muted">Hip: <strong className="text-ink">{result.hipCm} cm</strong></span>
+                      <span className="text-muted">Neck: <strong className="text-ink">{result.neckCm} cm</strong></span>
+                      <span className="text-muted">Inseam: <strong className="text-ink">{result.inseamCm} cm</strong></span>
                     </div>
                   </div>
                   <ConfidenceRing value={Math.round(result.confidence)} size={84} label="Scan Score" />
